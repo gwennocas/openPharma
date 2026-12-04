@@ -1,0 +1,144 @@
+{
+  "source": "RCSB PDB",
+  "license": "CC0-1.0",
+  "pdb_id": "6CM4",
+  "target_id": "CHEMBL217",
+  "ligand_component_id": "8NU",
+  "ligand_name": "3-[2-[4-(6-fluoranyl-1,2-benzoxazol-3-yl)piperidin-1-yl]ethyl]-2-methyl-6,7,8,9-tetrahydropyrido[1,2-a]pyrimidin-4-one",
+  "external_identifiers": [
+    {
+      "namespace": "DrugBank",
+      "identifier": "DB00734"
+    }
+  ],
+  "calculation": "Minimum Euclidean distance between non-hydrogen ligand atoms and protein ATOM heavy atoms; residues at <= cutoff included.",
+  "source_kind": "application_calculated",
+  "cutoff_angstrom": 4.0,
+  "coordinates_sha256": "2bc7ece5bb43ba5bd4fb0076db428ed343f061eccc11133205554f0c8119fc72",
+  "source_url": "https://files.rcsb.org/download/6CM4.pdb",
+  "calculated_at_utc": "2026-12-04T05:04:35.910835+00:00",
+  "contacts": [
+    {
+      "chain": "A",
+      "residue_name": "TRP",
+      "residue_number": "100",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.5
+    },
+    {
+      "chain": "A",
+      "residue_name": "PHE",
+      "residue_number": "110",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.74
+    },
+    {
+      "chain": "A",
+      "residue_name": "ASP",
+      "residue_number": "114",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 2.69
+    },
+    {
+      "chain": "A",
+      "residue_name": "VAL",
+      "residue_number": "115",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.8
+    },
+    {
+      "chain": "A",
+      "residue_name": "CYS",
+      "residue_number": "118",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.33
+    },
+    {
+      "chain": "A",
+      "residue_name": "THR",
+      "residue_number": "119",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.73
+    },
+    {
+      "chain": "A",
+      "residue_name": "ALA",
+      "residue_number": "122",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.31
+    },
+    {
+      "chain": "A",
+      "residue_name": "SER",
+      "residue_number": "193",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 4.0
+    },
+    {
+      "chain": "A",
+      "residue_name": "SER",
+      "residue_number": "197",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.32
+    },
+    {
+      "chain": "A",
+      "residue_name": "PHE",
+      "residue_number": "198",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.72
+    },
+    {
+      "chain": "A",
+      "residue_name": "PHE",
+      "residue_number": "382",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.44
+    },
+    {
+      "chain": "A",
+      "residue_name": "TRP",
+      "residue_number": "386",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.36
+    },
+    {
+      "chain": "A",
+      "residue_name": "PHE",
+      "residue_number": "389",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.3
+    },
+    {
+      "chain": "A",
+      "residue_name": "PHE",
+      "residue_number": "390",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.56
+    },
+    {
+      "chain": "A",
+      "residue_name": "TYR",
+      "residue_number": "408",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.75
+    },
+    {
+      "chain": "A",
+      "residue_name": "THR",
+      "residue_number": "412",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.67
+    },
+    {
+      "chain": "A",
+      "residue_name": "TYR",
+      "residue_number": "416",
+      "insertion_code": null,
+      "minimum_distance_angstrom": 3.41
+    }
+  ],
+  "compound_mapping": null,
+  "mapping_status": "pending_identifier_reconciliation",
+  "mapping_note": "RCSB chemical component identifiers do not match a unique compound identifier currently stored in the local database."
+}

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: msi,nsis
+          - os: ubuntu-24.04
+            bundles: deb,appimage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Linux Tauri dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf
+      - name: Install JavaScript dependencies
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+      - name: Rust tests
+        run: cargo test --manifest-path crates/openpharma-core/Cargo.toml
+      - name: Tauri Rust check
+        run: cargo check --manifest-path app/src-tauri/Cargo.toml
+      - name: TypeScript checks and tests
+        working-directory: app
+        run: |
+          pnpm check
+          pnpm test
+      - name: Importer and package fixture tests
+        run: python -m unittest discover -s tools/tests
+      - name: Verify data migrations
+        run: cargo test --manifest-path crates/openpharma-core/Cargo.toml migration
+      - name: Build desktop installers
+        working-directory: app
+        run: pnpm tauri build --bundles ${{ matrix.bundles }}
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: openpharma-${{ runner.os }}-installers
+          path: |
+            app/src-tauri/target/release/bundle/**/*.msi
+            app/src-tauri/target/release/bundle/**/*.exe
+            app/src-tauri/target/release/bundle/**/*.deb
+            app/src-tauri/target/release/bundle/**/*.AppImage
+          if-no-files-found: error

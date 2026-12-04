@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "openPharma",
+  "version": "0.1.0",
+  "identifier": "org.openpharma.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "openPharma",
+        "width": 1280,
+        "height": 900,
+        "minWidth": 800,
+        "minHeight": 640,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "resources": {
+      "../../resources/openpharma-starter.opdata": "openpharma-starter.opdata",
+      "../../resources/chembl-starter/LICENSE.txt": "chembl-starter/LICENSE.txt",
+      "../../resources/chembl-starter/REQUIRED.ATTRIBUTION": "chembl-starter/REQUIRED.ATTRIBUTION",
+      "../../resources/chembl-starter/README.md": "chembl-starter/README.md",
+      "../../LICENSE": "openpharma-LICENSE.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

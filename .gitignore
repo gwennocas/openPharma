@@ -1,0 +1,11 @@
+# Local scientific snapshots and generated data
+/data/
+
+# Rust build outputs
+**/target/
+
+# Frontend dependencies and generated builds
+**/node_modules/
+**/.svelte-kit/
+**/__pycache__/
+app/build/

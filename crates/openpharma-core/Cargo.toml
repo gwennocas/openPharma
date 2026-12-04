@@ -1,0 +1,47 @@
+[package]
+name = "openpharma-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Local scientific data model and unit handling for openPharma"
+
+[[bin]]
+name = "import-chembl"
+path = "src/bin/import_chembl.rs"
+
+[[bin]]
+name = "import-iuphar"
+path = "src/bin/import_iuphar.rs"
+
+[[bin]]
+name = "import-bindingdb"
+path = "src/bin/import_bindingdb.rs"
+
+[[bin]]
+name = "import-pk"
+path = "src/bin/import_pk.rs"
+
+[[bin]]
+name = "import-ddi"
+path = "src/bin/import_ddi.rs"
+
+[[bin]]
+name = "import-signaling"
+path = "src/bin/import_signaling.rs"
+
+[[bin]]
+name = "reconcile-compounds"
+path = "src/bin/reconcile_compounds.rs"
+
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+csv = "1.3"
+unicode-normalization = "0.1"
+ts-rs = { version = "12", features = ["serde-compat"] }
+
+[dev-dependencies]
+proptest = "1"
