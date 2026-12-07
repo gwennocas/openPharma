@@ -10,6 +10,7 @@ openPharma is an educational and scientific evidence browser. It does not perfor
 - The current interaction and pharmacokinetic snapshots are small, label-derived subsets. Label content is submitted by manufacturers, varies in detail, and is not validated by openFDA. No imported finding is not evidence of no interaction.
 - The H1 pathway view combines source annotations with general Reactome signaling events; the downstream events are not individually established as H1-specific. It is a narrow educational slice, not a complete pathway model or a predicted clinical effect.
 - Literature search uses locally cached citation metadata and external links. It does not cache abstracts or article text and does not infer study findings from citations.
+- The comparison workspace exports source-level CSV and a JSON bundle with the active dataset manifest and matrix grouping. Saved comparisons retain compound IDs and a dataset hash in local webview storage, not historical database snapshots or annotations.
 
 ## Data and operations
 
@@ -17,8 +18,8 @@ openPharma is an educational and scientific evidence browser. It does not perfor
 - IUPHAR/BPS snapshot retrieval needs authenticated access and permission. No unauthenticated workaround is used. Anvisa DCB reuse remains an operationally narrow assessment without a per-file license statement.
 - The schema preserves source-native values and sparse metadata but does not provide a complete controlled vocabulary for all assay, tissue, species, and PK contexts. Source-reported terms such as pKi, Ki, IC50, and EC50 remain distinct.
 - Structure contacts are geometric calculations over deposited coordinates, not proof of a biological interaction. A structure coordinate download requires network access.
-- Windows has been built and visually exercised. Linux startup, WebKitGTK, installer behavior, WebGL/WebAssembly performance, and GPU fallback await LMDE testing. Hosted CI and a clean-machine Windows installation are also pending.
+- Windows has been built and visually exercised. On Arch Linux/Wayland, the Tauri development app and an AppImage extraction-mode launch succeeded; the starter installed with valid SQLite integrity. Direct FUSE mounting was denied by this environment. Debian installation, WebGL/WebAssembly performance, and GPU fallback remain unverified. Hosted CI and a clean-machine Windows installation are also pending.
 
 ## Out of scope for the current release candidate
 
-The project plan's unimplemented ideas include a reusable public API/site, open-format export, educational PK and receptor-occupancy simulations, pharmacogenomics, structure–activity exploration, personal annotations/collections, and self-hosted instances. They should be considered only after the Linux release checks and data-rights decisions.
+The project plan's unimplemented ideas include a reusable public API/site, general database export beyond comparisons, BibTeX/RIS export, educational PK and receptor-occupancy simulations, pharmacogenomics, structure–activity exploration, full hypothesis notebooks, and self-hosted instances. They should be considered only after the Linux release checks and data-rights decisions.

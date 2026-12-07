@@ -6,7 +6,7 @@ The local development database contains 18 compound records, of which 10 have so
 
 Thirty timed runs after initialization gave a median of 18.82 ms, a 95th percentile of 28.19 ms, a minimum of 17.68 ms, and a maximum of 28.43 ms on the Windows development host. The interactive app run displayed 10 matches and measured 24.3 ms. The 10 source SMILES were manually inspected: each contains an aromatic six-membered carbon ring; the result set included all 10 expected compounds. Similarity mode was separately checked with real RDKit.js Morgan fingerprints: the query structure ranks itself at Tanimoto 1.0. An independent RDKit.js check applied MW <= 300 g/mol to the same calculated descriptors and returned five structures: Metoprolol, Mirtazapine, Promethazine, Propranolol, and Vortioxetine. The UI exposes this same numeric filter.
 
-This is a small catalog measurement, not a scaling claim. It does not justify a worker, fingerprint cache, database schema change, or native sidecar yet. Linux/LMDE timing remains pending until that environment is available.
+This is a small catalog measurement, not a scaling claim. It does not justify a worker, fingerprint cache, database schema change, or native sidecar yet. Linux timing remains pending.
 
 ## Affinity filter cross-check
 
@@ -19,4 +19,4 @@ Rust unit tests exercise `<`, exact, interval, `>`, approximate, zero/negative, 
 - Structure matching and descriptors currently run on the UI thread. The measured catalog has only 10 structures; repeat performance checks as it grows.
 - Search uses SMILES input; a graphical structure editor is not included.
 - Calculated properties are local RDKit.js results and have not been compared to a reference suite in this task.
-- Windows visual verification is complete. Linux GPU/WebView behavior awaits the LMDE VM.
+- Windows visual verification is complete. Arch Linux/Wayland development startup passes; Linux GPU/WebView behavior remains unverified.

@@ -8,7 +8,7 @@ Get the Windows x64 installer from [openPharma 0.1.0](https://github.com/gwennoc
 
 ## Current state
 
-The repository contains a Windows-tested Tauri desktop application and reusable Rust/SQLite data core. Installers include a small ChEMBL 37 starter dataset cleared for redistribution under CC BY-SA 3.0; first launch installs it into the user's local app-data folder. ChEMBL and BindingDB importers, source-backed compound reconciliation, target structures, interactions, pharmacokinetics, signaling, literature, and advanced search are available. GtoPdb import accepts a normalized snapshot when authenticated source data are available. Other datasets stay local unless their source-specific redistribution rights are reviewed and cleared.
+The repository contains a Windows-tested Tauri desktop application and reusable Rust/SQLite data core. The app has also been built and launched in development on Arch Linux with Wayland; an Arch AppImage built and launched through extraction mode. Its pharmacology comparison supports saved local selections and observation-level CSV/JSON exports with source context. Installers include a small ChEMBL 37 starter dataset cleared for redistribution under CC BY-SA 3.0; first launch installs it into the user's local app-data folder. ChEMBL and BindingDB importers, source-backed compound reconciliation, target structures, interactions, pharmacokinetics, signaling, literature, and advanced search are available. GtoPdb import accepts a normalized snapshot when authenticated source data are available. Other datasets stay local unless their source-specific redistribution rights are reviewed and cleared.
 
 ## Run the shell spike
 
@@ -22,7 +22,7 @@ pnpm tauri dev
 
 ## Install a local desktop build
 
-From `app/`, run `pnpm tauri build` to create Windows MSI and NSIS installers under `src-tauri/target/release/bundle/`. The Windows installers are unsigned. A new installation opens with the bundled ChEMBL 37 starter subset, ready for local search. Existing local databases are preserved. Linux installation and runtime await testing on LMDE.
+From `app/`, run `pnpm tauri build` to create Windows MSI and NSIS installers under `src-tauri/target/release/bundle/`. The Windows installers are unsigned. A new installation opens with the bundled ChEMBL 37 starter subset, ready for local search. Existing local databases are preserved. On Arch Linux/Wayland, development startup and AppImage extraction-mode startup are verified. Direct AppImage mounting was blocked by this environment's FUSE permissions; GPU/WebAssembly behavior remains unmeasured.
 
 ## Rust core
 
@@ -147,7 +147,7 @@ cd ..
 python -m unittest discover -s tools/tests
 ```
 
-Describe the source snapshot and license when data behavior changes. Report untested Linux behavior explicitly; local Linux validation requires the LMDE environment. Keep additional sources out of the bundled starter until their redistribution rights are reviewed and cleared; locally installed packages can contain additional sources under their own terms.
+Describe the source snapshot and license when data behavior changes. Report untested Linux behavior explicitly; use the available Arch Linux/Wayland environment for local Linux validation. Keep additional sources out of the bundled starter until their redistribution rights are reviewed and cleared; locally installed packages can contain additional sources under their own terms.
 
 ## License
 

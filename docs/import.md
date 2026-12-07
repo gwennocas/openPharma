@@ -27,4 +27,4 @@ The pipeline reuses the pinned ChEMBL 37, BindingDB 202612 staff-curated TSV, an
 
 Rejected records are retained as local JSON/CSV reports next to the selected database. They are not evidence that a source row is scientifically false; they mean the row did not satisfy this importer’s current validation or scope filters.
 
-This pipeline is currently verified on Windows. Linux execution remains pending the LMDE virtual machine test.
+This pipeline is currently verified on Windows. The Arch Linux development app and Rust checks pass, but the source import pipeline has not been run on Linux.

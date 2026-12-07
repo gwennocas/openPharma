@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import ValueCell from "$lib/components/ValueCell.svelte";
   import { buildComparisonData, logPosition, type ComparisonRow, type CompoundObservations } from "$lib/comparison";
+  import { comparisonCsv, comparisonJson, type ComparisonDatasetStatus } from "$lib/comparison-export";
+  import { makeSavedComparison, parseSavedComparisons, putSavedComparison, removeSavedComparison, SAVED_COMPARISONS_KEY, type SavedComparison } from "$lib/comparison-workspace";
   import { toAffinityPoint } from "$lib/affinity";
   import type { ObservationDetail } from "$lib/types/ObservationDetail";
   import type { SearchResult } from "$lib/types/SearchResult";
@@ -20,6 +23,15 @@
     eyebrow: "Pharmacology workspace", title: "Compare drug observations",
     description: "Compare reported affinity observations while preserving study counts, assay context, qualifiers, and source links.",
     demos: "Demonstration pairs", selection: "Compounds to compare", addTitle: "Add a compound",
+    saveName: "Name this selection", savePlaceholder: "e.g. H1 / 5-HT2A screening", saveSelection: "Save selection",
+    savedSelections: "Saved selections", chooseSaved: "Choose a saved selection", loadSaved: "Load", deleteSaved: "Delete",
+    noSaved: "No saved selections yet.", activeDataset: "Loaded IDs now use the active local dataset.",
+    savedNote: "This stores compound IDs and a snapshot hash in this app profile, not scientific records. Export JSON for a record-level bundle.",
+    changedDataset: "The active dataset differs from the saved selection's snapshot. This load uses current records.",
+    savedSuccess: "Selection saved locally.", savedError: "Could not save this selection in local storage.",
+    exportCsv: "Export source records (CSV)", exportJson: "Export research bundle (JSON)",
+    exportNote: "CSV has one row per source observation, including records not plotted. Formula-like text gets a leading apostrophe for spreadsheet safety. JSON preserves exact text and includes the data manifest and displayed matrix. Source reuse terms still apply.",
+    exportError: "Could not prepare the export.",
     addPlaceholder: "Search a compound name or ChEMBL ID", add: "Add", remove: "Remove",
     property: "Property", affinity: "Experimental affinity", noPhyschem: "Physicochemical descriptors are not present in the available database.",
     loading: "Loading observations…", error: "Could not load comparison data", noRows: "No numeric affinity rows are available for these selections.",
@@ -36,6 +48,15 @@
     eyebrow: "Ambiente de farmacologia", title: "Comparar observações de fármacos",
     description: "Compare observações de afinidade reportadas preservando contagem de estudos, contexto do ensaio, qualificadores e fontes.",
     demos: "Pares de demonstração", selection: "Fármacos selecionados", addTitle: "Adicionar um fármaco",
+    saveName: "Nome desta seleção", savePlaceholder: "ex.: triagem H1 / 5-HT2A", saveSelection: "Salvar seleção",
+    savedSelections: "Seleções salvas", chooseSaved: "Escolha uma seleção salva", loadSaved: "Carregar", deleteSaved: "Excluir",
+    noSaved: "Nenhuma seleção salva ainda.", activeDataset: "Os IDs carregados agora usam o banco local ativo.",
+    savedNote: "Isto guarda IDs de compostos e o hash do snapshot neste perfil do app, não os registros científicos. Exporte JSON para obter os registros.",
+    changedDataset: "O banco ativo difere do snapshot da seleção salva. Esta carga usa os dados atuais.",
+    savedSuccess: "Seleção salva localmente.", savedError: "Não foi possível salvar no armazenamento local.",
+    exportCsv: "Exportar registros de origem (CSV)", exportJson: "Exportar pacote de pesquisa (JSON)",
+    exportNote: "O CSV tem uma linha por observação de origem, inclusive registros não plotados. Textos que poderiam virar fórmulas recebem apóstrofo inicial para segurança em planilhas. O JSON preserva o texto exato e inclui o manifesto do banco e a matriz exibida. Os termos de reutilização de cada fonte continuam valendo.",
+    exportError: "Não foi possível preparar a exportação.",
     addPlaceholder: "Buscar nome do fármaco ou ID ChEMBL", add: "Adicionar", remove: "Remover",
     property: "Propriedade", affinity: "Afinidade experimental", noPhyschem: "Descritores físico-químicos não estão disponíveis neste banco.",
     loading: "Carregando observações…", error: "Não foi possível carregar os dados", noRows: "Não há linhas numéricas de afinidade para estas seleções.",
@@ -56,10 +77,83 @@
   let searchResults = $state<SearchResult[]>([]);
   let searchError = $state("");
   let loaded = $state<CompoundObservations[]>([]);
+  let datasetStatus = $state<ComparisonDatasetStatus>({});
+  let savedItems = $state<SavedComparison[]>([]);
+  let savedName = $state("");
+  let savedId = $state("");
+  let savedMessage = $state("");
+  let savedError = $state("");
+  let exportError = $state("");
   let loading = $state(true);
   let loadError = $state("");
   let searchInput: HTMLInputElement;
   const comparison = $derived(buildComparisonData(loaded));
+
+  onMount(() => {
+    try { savedItems = parseSavedComparisons(window.localStorage.getItem(SAVED_COMPARISONS_KEY)); }
+    catch { savedItems = []; }
+    void invoke<ComparisonDatasetStatus>("get_data_status").then((status) => { datasetStatus = status; }).catch(() => { datasetStatus = {}; });
+  });
+
+  function persistSavedItems(items: SavedComparison[]) {
+    try {
+      window.localStorage.setItem(SAVED_COMPARISONS_KEY, JSON.stringify(items));
+      savedItems = items;
+      savedError = "";
+      return true;
+    } catch {
+      savedError = copy.savedError;
+      return false;
+    }
+  }
+
+  function saveSelection() {
+    const name = savedName.trim();
+    if (!name || selected.length < 2) return;
+    const item = makeSavedComparison(name, selected, datasetStatus, globalThis.crypto?.randomUUID?.() ?? `saved-${Date.now()}-${Math.random().toString(36).slice(2)}`, new Date().toISOString());
+    if (!persistSavedItems(putSavedComparison(savedItems, item))) return;
+    savedId = item.id;
+    savedName = "";
+    savedMessage = copy.savedSuccess;
+  }
+
+  function loadSavedSelection() {
+    const item = savedItems.find((saved) => saved.id === savedId);
+    if (!item) return;
+    selected = item.compoundIds.map((id) => ({ id, name: id }));
+    demoIndex = -1;
+    savedMessage = item.databaseContentSha256 && datasetStatus.database_content_sha256 && item.databaseContentSha256 !== datasetStatus.database_content_sha256
+      ? copy.changedDataset
+      : copy.activeDataset;
+  }
+
+  function deleteSavedSelection() {
+    if (!savedId) return;
+    if (persistSavedItems(removeSavedComparison(savedItems, savedId))) {
+      savedId = "";
+      savedMessage = "";
+    }
+  }
+
+  function exportSelection(format: "csv" | "json") {
+    try {
+      const content = format === "csv" ? comparisonCsv(loaded, datasetStatus) : comparisonJson(loaded, comparison, datasetStatus, new Date().toISOString());
+      const blob = new Blob([content], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const ids = selected.map((item) => item.id.replace(/[^a-zA-Z0-9-]/g, "_")).join("-");
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      link.href = url;
+      link.download = `openpharma-comparison-${ids}-${timestamp}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      exportError = "";
+    } catch {
+      exportError = copy.exportError;
+    }
+  }
 
   function chooseDemo(value: string) {
     const index = Number(value);
@@ -159,6 +253,27 @@
     {#each demos as demo, index (demo.name)}<option value={index}>{demo.name}</option>{/each}
     <option value="-1">{locale === "en" ? "Custom selection" : "Seleção personalizada"}</option>
   </select>
+  <div class="saved-panel">
+    <div class="saved-create">
+      <label for="saved-name"><strong>{copy.saveName}</strong></label>
+      <input id="saved-name" bind:value={savedName} maxlength="80" type="text" placeholder={copy.savePlaceholder} />
+      <button class="toolbar-button" type="button" disabled={!savedName.trim() || loading} onclick={saveSelection}>{copy.saveSelection}</button>
+    </div>
+    <div class="saved-load">
+      <label for="saved-selection"><strong>{copy.savedSelections}</strong></label>
+      <div class="saved-actions">
+        <select id="saved-selection" bind:value={savedId}>
+          <option value="">{savedItems.length ? copy.chooseSaved : copy.noSaved}</option>
+          {#each savedItems as item (item.id)}<option value={item.id}>{item.name} · {item.compoundIds.join(" × ")}</option>{/each}
+        </select>
+        <button class="toolbar-button" type="button" disabled={!savedId} onclick={loadSavedSelection}>{copy.loadSaved}</button>
+        <button class="toolbar-button" type="button" disabled={!savedId} onclick={deleteSavedSelection}>{copy.deleteSaved}</button>
+      </div>
+    </div>
+    {#if savedError}<p class="missing-note" role="alert">{savedError}</p>{/if}
+    {#if savedMessage}<p class="muted" role="status">{savedMessage}</p>{/if}
+    <p class="muted saved-note">{copy.savedNote}</p>
+  </div>
   <h2>{copy.selection} · {selected.length}/5</h2>
   <ul class="selected-list">{#each selected as compound (compound.id)}
     <li><span>{compound.name} <span class="mono muted">{compound.id}</span></span>
@@ -196,6 +311,14 @@
   <section class="page-section">
     <h2 class="section-title">{copy.matrix}</h2>
     <p class="muted plot-note">{copy.plotNote}</p>
+    <div class="export-box panel">
+      <div class="export-actions">
+        <button class="toolbar-button" type="button" onclick={() => exportSelection("csv")}>{copy.exportCsv}</button>
+        <button class="toolbar-button" type="button" onclick={() => exportSelection("json")}>{copy.exportJson}</button>
+      </div>
+      <p class="muted">{copy.exportNote}</p>
+      {#if exportError}<p class="missing-note" role="alert">{exportError}</p>{/if}
+    </div>
     <div class="data-table-wrap"><table class="data-table comparison-table">
       <thead><tr><th scope="col">{copy.target}</th><th scope="col">{copy.metric}</th><th scope="col">{copy.assay}</th><th scope="col">{copy.species}</th>
         {#each loaded as compound (compound.id)}<th scope="col">{compound.name}<div class="mono">{compound.id}</div></th>{/each}
@@ -246,7 +369,12 @@
 <style>
   .controls{padding:16px;display:grid;gap:10px}
   .controls h2{margin:8px 0 0;font-size:14px}
-  select,.add-box input{max-width:520px;min-height:36px;padding:6px 9px;color:var(--text);background:var(--canvas);border:1px solid var(--border);border-radius:3px}
+  select,.add-box input,.saved-create input{max-width:520px;min-height:36px;padding:6px 9px;color:var(--text);background:var(--canvas);border:1px solid var(--border);border-radius:3px}
+  .saved-panel{display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,2fr);gap:10px 16px;padding:12px;background:var(--surface-muted);border:1px solid var(--border)}
+  .saved-create,.saved-load{display:grid;align-content:start;gap:6px}
+  .saved-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .saved-actions select{flex:1;min-width:190px}
+  .saved-note,.saved-panel p{grid-column:1/-1;margin:0;font-size:11px}
   .selected-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
   .selected-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;background:var(--canvas);border:1px solid var(--border)}
   .add-box{position:relative;display:grid;gap:6px;max-width:520px}
@@ -261,6 +389,9 @@
   .warnings ul{margin:7px 0 0;padding-left:20px}
   .warnings li+li{margin-top:4px}
   .plot-note,.note-foot{margin:0 0 9px;font-size:12px}
+  .export-box{display:grid;gap:8px;margin:0 0 10px;padding:12px}
+  .export-box p{margin:0;font-size:11px}
+  .export-actions{display:flex;flex-wrap:wrap;gap:7px}
   .comparison-table{min-width:1100px}
   .comparison-table th[scope="row"]{min-width:230px}
   .comparison-cell{min-width:235px;max-width:330px}
@@ -278,4 +409,5 @@
   .duplicate-mark{display:inline-block;margin-left:5px;color:var(--warning)}
   .note-foot{margin-top:8px}
   .missing-note{color:var(--warning)}
+  @media (max-width:760px){.saved-panel{grid-template-columns:1fr}}
 </style>
