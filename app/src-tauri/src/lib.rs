@@ -221,8 +221,13 @@ fn install_bundled_starter_if_needed(app: &tauri::AppHandle) -> Result<(), Box<d
     if !should_install_bundled_starter(&data_dir) {
         return Ok(());
     }
-    let package_path = app.path().resolve("openpharma-starter.opdata", tauri::path::BaseDirectory::Resource)?;
-    let package_bytes = fs::read(package_path)?;
+    let package_bytes = if cfg!(debug_assertions) {
+        let package_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../resources/openpharma-starter.opdata");
+        fs::read(package_path)?
+    } else {
+        let package_path = app.path().resolve("openpharma-starter.opdata", tauri::path::BaseDirectory::Resource)?;
+        fs::read(package_path)?
+    };
     install_data_package_bytes(&data_dir, &package_bytes).map_err(std::io::Error::other)?;
     Ok(())
 }
@@ -269,12 +274,11 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            if !cfg!(debug_assertions) {
-                install_bundled_starter_if_needed(app.handle())?;
-            }
+            install_bundled_starter_if_needed(app.handle())?;
             let path = database_path(app.handle())?;
             let database = Database::open(path)?;
             app.manage(Mutex::new(database));
+            app.get_webview_window("main").ok_or("main window is missing")?.show()?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![search_records, get_compound_details, get_target_details, get_compound_observations, get_target_observations, get_neighborhood, check_interaction_pair, get_signaling_catalog, search_literature, get_literature_reference, save_literature_metadata, get_advanced_search_catalog, search_affinity_below, get_data_status, install_data_package])

@@ -17,4 +17,4 @@ The local Windows desktop displayed the quetiapine graph with 33 nodes and 173 e
 
 ## Consequences and follow-up
 
-Canvas2D avoids another graph-renderer dependency and remains usable with the tested Windows WebView. Dense neighborhoods can still have overlapping edges; filters and the accessible evidence list provide alternatives. Linux, integrated-GPU behavior, WebGL/WASM interaction, and packaged-app performance must be checked on the planned LMDE virtual machine before release decisions.
+Canvas2D avoids another graph-renderer dependency and remains usable with the tested Windows WebView. Dense neighborhoods can still have overlapping edges; filters and the accessible evidence list provide alternatives. The app now launches on Arch Linux/Wayland; Linux graph performance, GPU/WebGL/WASM interaction, and packaged-app behavior remain to be checked before release decisions.
